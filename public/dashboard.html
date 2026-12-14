@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>控制台 — ONYX</title>
+<style>
+  :root {
+    --bg: #0b0b0e; --bg2: #101015; --card: #131318; --field: #16161a;
+    --border: #24242c; --accent: #aa5afa; --accent-light: #c484ff;
+    --text: #ececf4; --dim: #8c8c96; --faint: #5a5864;
+    --ok: #5cdc8e; --err: #f06470;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* 顶部栏 */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 11, 14, .86); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-inner {
+    max-width: 1040px; margin: 0 auto; padding: 0 24px; height: 64px;
+    display: flex; align-items: center; gap: 30px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: 2px; font-size: 16px; }
+  .brand svg { width: 24px; height: 24px; filter: drop-shadow(0 0 8px rgba(170,90,250,.45)); }
+  .tabs { display: flex; gap: 6px; height: 100%; }
+  .tabs a {
+    display: flex; align-items: center; padding: 0 14px; height: 100%;
+    font-size: 13.5px; color: var(--dim); position: relative;
+    transition: color .16s;
+  }
+  .tabs a:hover { color: var(--text); }
+  .tabs a.active { color: var(--text); }
+  .tabs a.active::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: 0;
+    height: 3px; border-radius: 3px 3px 0 0; background: var(--accent);
+  }
+  .top-spacer { flex: 1; }
+  .user { display: flex; align-items: center; gap: 9px; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #b464ff, #5b2a9e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .user .name { font-size: 12.5px; color: var(--dim); max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .logout {
+    background: transparent; border: 1px solid var(--border); color: var(--dim);
+    border-radius: 7px; padding: 6px 11px; font-size: 12px; cursor: pointer;
+    transition: color .16s, border-color .16s;
+  }
+  .logout:hover { color: var(--err); border-color: #5b3540; }
+
+  /* 主区 */
+  .main { max-width: 1040px; margin: 0 auto; padding: 38px 24px 60px; }
+  .kicker { font-size: 11.5px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+  h1 { margin: 10px 0 0; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+  .sub { margin: 8px 0 30px; color: var(--dim); font-size: 13.5px; }
+
+  .cards { display: grid; gap: 16px; grid-template-columns: 1.35fr 1fr; align-items: start; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+  .card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card .hint { margin: 0 0 14px; color: var(--dim); font-size: 12.5px; line-height: 1.7; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(170,90,250,.8); }
+  .row { display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid #1a1a20; font-size: 13px; }
+  .row:first-of-type { border-top: 0; }
+  .row span { color: var(--dim); }
+  .row b { font-weight: 500; }
+  .ok { color: var(--ok); }
+  .announce .when { color: var(--faint); font-size: 11.5px; margin-left: auto; font-weight: 400; }
+
+  .card.wide { grid-column: 1 / -1; }
+  .field {
+    width: 100%; padding: 11px 12px; background: var(--field);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 13px; outline: none;
+    transition: border-color .18s, background .18s;
+  }
+  .field:focus { border-color: var(--accent); background: #1a191f; }
+  .field::placeholder { color: #5a5864; }
+  .redeem-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .redeem-row .field { flex: 1; min-width: 200px; }
+  .msg { min-height: 18px; margin: 10px 0 0; font-size: 12.5px; color: var(--dim); }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+
+  .quick { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: var(--accent); color: #fff; border: 0; cursor: pointer;
+    transition: filter .18s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 500; }
+
+  @media (max-width: 820px) {
+    .cards { grid-template-columns: 1fr; }
+    .top-inner { gap: 12px; padding: 0 14px; flex-wrap: wrap; height: auto; padding-top: 10px; }
+    .tabs { height: 42px; order: 3; width: 100%; overflow-x: auto; }
+    .tabs a { padding: 0 10px; }
+    .user .name { display: none; }
+    .main { padding: 26px 16px 44px; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/></linearGradient></defs><polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round"/><polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/><polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/><polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/></svg>
+      ONYX
+    </a>
+    <nav class="tabs">
+      <a class="active" href="/dashboard">控制台</a>
+      <a href="/download">下载</a>
+      <a href="#">脚本</a>
+      <a href="/settings">设置</a>
+    </nav>
+    <div class="top-spacer"></div>
+    <div class="user">
+      <div class="avatar" id="avatar">?</div>
+      <span class="name" id="who">-</span>
+      <button class="logout" id="btn-logout">退出</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="kicker">ONYX · 控制台</div>
+  <h1 id="welcome">我的空间</h1>
+  <p class="sub">账号状态 · 脚本下载 · 安全设置</p>
+
+  <div class="cards">
+    <div class="card">
+      <h2><span class="dot"></span>账号信息</h2>
+      <p class="hint">你的 ONYX 账号状态。</p>
+      <div class="row"><span>用户名</span><b id="info-user">-</b></div>
+      <div class="row"><span>有效期</span><b id="info-exp">未激活</b></div>
+      <div class="row"><span>状态</span><b class="ok">已登录</b></div>
+      <div class="row"><span>数据位置</span><b>本地服务器</b></div>
+      <div class="row"><span>客户端</span><b>ONYX Launcher v1.0</b></div>
+      <div class="quick">
+        <a class="btn" href="/settings">修改密码</a>
+        <a class="btn ghost" href="/download">下载启动器</a>
+      </div>
+    </div>
+
+    <div class="card announce">
+      <h2><span class="dot"></span>公告 <span class="when">2026-12-14</span></h2>
+      <p class="hint">
+        ONYX 目前面向单机模式。账号保存在你自己的服务器上，
+        登录后可以在启动器里同步使用。
+      </p>
+    </div>
+
+    <div class="card wide">
+      <h2><span class="dot"></span>激活卡密</h2>
+      <p class="hint">输入卡密，给当前账号增加使用时长。每张卡密仅可使用一次。</p>
+      <div class="redeem-row">
+        <input class="field" id="key-input" placeholder="ONYX-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off">
+        <button class="btn" id="btn-redeem">激 活</button>
+      </div>
+      <p class="msg" id="msg-redeem"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const token = localStorage.getItem('onyx_token');
+
+  if (!token) { location.href = '/panel'; return; }
+
+  function logout() {
+    fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).finally(() => {
+      localStorage.removeItem('onyx_token');
+      localStorage.removeItem('onyx_user');
+      location.href = '/panel';
+    });
+  }
+
+  $('btn-logout').addEventListener('click', logout);
+
+  fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) { localStorage.removeItem('onyx_token'); location.href = '/panel'; return; }
+      $('who').textContent = data.username;
+      $('avatar').textContent = data.username.slice(0, 1).toUpperCase();
+      $('welcome').textContent = data.username + ' 的空间';
+      $('info-user').textContent = data.username;
+      $('info-exp').textContent = data.permanent ? '永久有效'
+        : (data.expiresAt ? new Date(data.expiresAt).toLocaleDateString('zh-CN') : '未激活');
+    })
+    .catch(() => { location.href = '/panel'; });
+
+  async function redeem() {
+    const key = $('key-input').value.trim();
+    const msg = $('msg-redeem');
+
+    if (!key) { msg.textContent = '请输入卡密'; msg.className = 'msg err'; return; }
+
+    msg.textContent = '激活中…';
+    msg.className = 'msg';
+    $('btn-redeem').disabled = true;
+
+    try {
+      const res = await fetch('/api/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ key }),
+      });
+      const data = await res.json();
+
+      if (!data.ok) { msg.textContent = data.message || '激活失败'; msg.className = 'msg err'; return; }
+
+      msg.textContent = data.message;
+      msg.className = 'msg ok';
+      $('key-input').value = '';
+      $('info-exp').textContent = data.permanent ? '永久有效'
+        : new Date(data.expiresAt).toLocaleDateString('zh-CN');
+    } catch {
+      msg.textContent = '无法连接服务器';
+      msg.className = 'msg err';
+    } finally {
+      $('btn-redeem').disabled = false;
+    }
+  }
+
+  $('btn-redeem').addEventListener('click', redeem);
+  $('key-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') redeem(); });
+})();
+</script>
+<script src="/bg.js" defer></script>
+<script src="/cursor.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "ONYX-C5C4-94FC-95A2": {
+    "days": 30,
+    "used": true,
+    "createdAt": 1797253431608,
+    "usedBy": "1913099853",
+    "usedAt": 1797253450402
+  },
+  "ONYX-5F96-2D57-73D5": {
+    "permanent": true,
+    "used": false,
+    "createdAt": 1797253457742
+  }
+}

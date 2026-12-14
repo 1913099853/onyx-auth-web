@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载 — ONYX</title>
+<style>
+  :root {
+    --bg: #0b0b0e; --card: #131318; --field: #16161a;
+    --border: #24242c; --accent: #aa5afa; --accent-light: #c484ff;
+    --text: #ececf4; --dim: #8c8c96; --faint: #5a5864; --ok: #5cdc8e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif; }
+  a { color: inherit; text-decoration: none; }
+
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(11, 11, 14, .86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .top-inner { max-width: 1040px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 30px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: 2px; font-size: 16px; }
+  .brand svg { width: 24px; height: 24px; filter: drop-shadow(0 0 8px rgba(170,90,250,.45)); }
+  .tabs { display: flex; gap: 6px; height: 100%; }
+  .tabs a { display: flex; align-items: center; padding: 0 14px; height: 100%; font-size: 13.5px; color: var(--dim); position: relative; transition: color .16s; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a.active { color: var(--text); }
+  .tabs a.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+  .top-spacer { flex: 1; }
+  .user { display: flex; align-items: center; gap: 9px; }
+  .avatar { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #b464ff, #5b2a9e); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .user .name { font-size: 12.5px; color: var(--dim); max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .logout { background: transparent; border: 1px solid var(--border); color: var(--dim); border-radius: 7px; padding: 6px 11px; font-size: 12px; cursor: pointer; transition: color .16s, border-color .16s; }
+  .logout:hover { color: var(--err); border-color: #5b3540; }
+
+  .main { max-width: 900px; margin: 0 auto; padding: 36px 24px 60px; }
+  .kicker { font-size: 11.5px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
+  h1 { margin: 10px 0 0; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+  .sub { margin: 8px 0 28px; color: var(--dim); font-size: 13.5px; }
+
+  .dl-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 26px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; position: relative; overflow: hidden; }
+  .dl-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--accent), transparent); }
+  .dl-icon { width: 56px; height: 56px; border-radius: 14px; flex: none; background: rgba(170, 90, 250, .12); border: 1px solid rgba(170, 90, 250, .25); display: flex; align-items: center; justify-content: center; }
+  .dl-icon svg { width: 32px; height: 32px; }
+  .dl-info { flex: 1; min-width: 220px; }
+  .dl-info h3 { margin: 0; font-size: 17px; }
+  .dl-info .meta { margin-top: 6px; color: var(--faint); font-size: 12.5px; }
+  .dl-info .meta b { color: var(--dim); font-weight: 500; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; background: var(--accent); color: #fff; border: 0; cursor: pointer; transition: filter .18s; }
+  .btn:hover { filter: brightness(1.1); }
+
+  h2.sec { margin: 40px 0 14px; font-size: 18px; letter-spacing: 1px; }
+  .req { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 24px; }
+  .req .row { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #1a1a20; font-size: 13.5px; }
+  .req .row:first-child { border-top: 0; }
+  .req .row span { color: var(--dim); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .step .n { color: var(--accent); font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: 15px; }
+  .step p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.8; }
+
+  @media (max-width: 820px) {
+    .steps { grid-template-columns: 1fr; }
+    .top-inner { gap: 12px; padding: 0 14px; flex-wrap: wrap; height: auto; padding-top: 10px; }
+    .tabs { height: 42px; order: 3; width: 100%; overflow-x: auto; }
+    .tabs a { padding: 0 10px; }
+    .user .name { display: none; }
+    .main { padding: 26px 16px 44px; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/></linearGradient></defs><polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round"/><polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/><polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/><polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/></svg>
+      ONYX
+    </a>
+    <nav class="tabs">
+      <a href="/dashboard">控制台</a>
+      <a class="active" href="/download">下载</a>
+      <a href="/menu">脚本</a>
+      <a href="/settings">设置</a>
+    </nav>
+    <div class="top-spacer"></div>
+    <div class="user" id="userArea">
+      <div class="avatar" id="avatar">?</div>
+      <span class="name" id="who">-</span>
+      <button class="logout" id="btn-logout">退出</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="kicker">ONYX · 下载</div>
+  <h1>下载 ONYX 启动器</h1>
+  <p class="sub">主程序。包含账号登录、脚本安装与卸载、游戏环境检测。Windows 10 / 11 64 位。</p>
+
+  <div class="dl-card">
+    <div class="dl-icon">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/></linearGradient></defs><polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg2)" stroke-width="7" stroke-linejoin="round"/><polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/><polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/></svg>
+    </div>
+    <div class="dl-info">
+      <h3>ONYX Launcher <span style="color:var(--ok);font-size:12px;font-weight:400">· v1.0</span></h3>
+      <div class="meta">Windows x64 · <b>154 MB</b> · 单文件免安装 · 更新于 2026-12-14</div>
+    </div>
+    <a class="btn" href="/files/OnyxLauncher.exe" download>下载启动器</a>
+  </div>
+
+  <h2 class="sec">系统要求</h2>
+  <div class="req">
+    <div class="row"><span>系统</span><span>Windows 10 / 11 64 位</span></div>
+    <div class="row"><span>运行时</span><span>已内置，无需安装</span></div>
+    <div class="row"><span>游戏</span><span>GTA5 单机模式（增强版 / 传承版）</span></div>
+  </div>
+
+  <h2 class="sec">安装步骤</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="n">01</div>
+      <h3>下载</h3>
+      <p>下载 OnyxLauncher.exe，放到任意目录，比如 D:\ONYX。</p>
+    </div>
+    <div class="step">
+      <div class="n">02</div>
+      <h3>运行</h3>
+      <p>下载后直接双击 OnyxLauncher.exe，不需要解压，也不需要安装任何运行时。</p>
+    </div>
+    <div class="step">
+      <div class="n">03</div>
+      <h3>登录</h3>
+      <p>用面板注册的账号登录，然后一键部署脚本。</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const token = localStorage.getItem('onyx_token');
+  const area = $('userArea');
+
+  if (!token) {
+    area.innerHTML = '<a class="btn" style="padding:7px 14px;font-size:12.5px" href="/panel">登录</a>';
+    return;
+  }
+
+  $('btn-logout').addEventListener('click', () => {
+    fetch('/api/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).finally(() => {
+      localStorage.removeItem('onyx_token');
+      localStorage.removeItem('onyx_user');
+      location.href = '/panel';
+    });
+  });
+
+  fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) {
+        localStorage.removeItem('onyx_token');
+        area.innerHTML = '<a class="btn" style="padding:7px 14px;font-size:12.5px" href="/panel">登录</a>';
+        return;
+      }
+      $('who').textContent = data.username;
+      $('avatar').textContent = data.username.slice(0, 1).toUpperCase();
+    })
+    .catch(() => {});
+})();
+</script>
+<script src="/bg.js" defer></script>
+<script src="/cursor.js" defer></script>
+</body>
+</html>
