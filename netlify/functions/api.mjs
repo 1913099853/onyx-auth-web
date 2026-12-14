@@ -195,6 +195,7 @@ export default async function handler(request) {
       const keys = await loadJson(store, 'keys');
       const info = keys[key];
       if (!info) return json(400, { ok: false, message: '卡密不存在' });
+      if (info.banned) return json(400, { ok: false, message: '卡密已被封禁' });
       if (info.used) return json(400, { ok: false, message: '卡密已被使用' });
 
       const users = await loadJson(store, 'users');
@@ -261,6 +262,46 @@ export default async function handler(request) {
       }
       const keys = await loadJson(store, 'keys');
       return json(200, { ok: true, keys });
+    }
+
+    // 管理员封禁 / 解封卡密
+    if (method === 'POST' && route === '/admin/keys/ban') {
+      const expected = process.env.ONYX_ADMIN_TOKEN || '';
+      const provided = request.headers.get('x-admin-token') || '';
+      if (!expected || provided !== expected) {
+        return json(403, { ok: false, message: '管理员令牌不正确' });
+      }
+
+      const body = (await readJson(request)) || {};
+      const key = String(body.key || '').trim().toUpperCase();
+      const banned = !!body.banned;
+      if (!key) return json(400, { ok: false, message: '缺少卡密' });
+
+      const keys = await loadJson(store, 'keys');
+      const info = keys[key];
+      if (!info) return json(404, { ok: false, message: '卡密不存在' });
+      info.banned = banned;
+      await saveJson(store, 'keys', keys);
+      return json(200, { ok: true, message: banned ? '已封禁' : '已解封', key, banned });
+    }
+
+    // 管理员删除卡密
+    if (method === 'POST' && route === '/admin/keys/delete') {
+      const expected = process.env.ONYX_ADMIN_TOKEN || '';
+      const provided = request.headers.get('x-admin-token') || '';
+      if (!expected || provided !== expected) {
+        return json(403, { ok: false, message: '管理员令牌不正确' });
+      }
+
+      const body = (await readJson(request)) || {};
+      const key = String(body.key || '').trim().toUpperCase();
+      if (!key) return json(400, { ok: false, message: '缺少卡密' });
+
+      const keys = await loadJson(store, 'keys');
+      if (!keys[key]) return json(404, { ok: false, message: '卡密不存在' });
+      delete keys[key];
+      await saveJson(store, 'keys', keys);
+      return json(200, { ok: true, message: '已删除', key });
     }
 
     // 管理员生成卡密（需在 Netlify 环境变量里设置 ONYX_ADMIN_TOKEN）
