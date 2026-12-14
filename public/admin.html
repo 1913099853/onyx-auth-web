@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX · 卡密生成</title>
+<style>
+  :root {
+    --bg: #0c0c0f; --card: #141418; --field: #131316; --border: #2a2a30;
+    --accent: #aa5afa; --accent-light: #c484ff; --text: #eaeaf2;
+    --dim: #8c8c94; --faint: #585660; --ok: #5cdc8e; --err: #f06470;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; background:
+      radial-gradient(700px 380px at 50% 0%, rgba(170, 90, 250, .13), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+    display: flex; align-items: flex-start; justify-content: center; min-height: 100vh;
+    padding: 48px 16px;
+  }
+  .card {
+    width: 460px; max-width: 100%; background: var(--card);
+    border: 1px solid #2a2440; border-radius: 16px;
+    padding: 30px 32px 26px; position: relative; overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .brand img { width: 36px; height: 36px; }
+  .brand h1 { font-size: 20px; letter-spacing: 2px; margin: 0; }
+  .brand span { font-size: 11px; color: var(--accent); letter-spacing: 3px; margin-left: auto; }
+  h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .sub { margin: 0 0 18px; font-size: 12px; color: var(--faint); }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; padding: 11px 13px; background: var(--field);
+    border: 1px solid var(--border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(170, 90, 250, .12);
+  }
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+  .btn {
+    width: 100%; padding: 12px; margin-top: 4px; border: 0; border-radius: 9px;
+    cursor: pointer; font-size: 14px; font-weight: 600; letter-spacing: 2px; color: #fff;
+    background: linear-gradient(135deg, #b464ff, #7d3ad4);
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg { min-height: 18px; margin-top: 10px; font-size: 12.5px; color: var(--dim); }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
+  .out {
+    margin-top: 12px; padding: 12px; background: #101014; border: 1px solid var(--border);
+    border-radius: 9px; font-family: Consolas, monospace; font-size: 13px;
+    white-space: pre-wrap; word-break: break-all; color: #cfc7e6;
+  }
+  .foot { margin-top: 16px; text-align: center; font-size: 11px; color: #3d3b46; }
+  .foot a { color: #8c8c94; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" width="36" height="36" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/>
+          </linearGradient>
+        </defs>
+        <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/>
+        <polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/>
+        <polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/>
+      </svg>
+      <h1>ONYX</h1>
+      <span>ADMIN</span>
+    </div>
+    <h2>卡密生成</h2>
+    <p class="sub">需要 Netlify 环境变量 <code>ONYX_ADMIN_TOKEN</code>，输入它才能生成。</p>
+
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <label>管理员令牌</label>
+        <input id="token" type="password" placeholder="ONYX_ADMIN_TOKEN" maxlength="200">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>类型</label>
+          <select id="type">
+            <option value="month">月卡（30 天）</option>
+            <option value="permanent">永久卡</option>
+          </select>
+        </div>
+        <div class="field" id="days-wrap">
+          <label>天数</label>
+          <input id="days" type="number" min="1" max="3650" value="30">
+        </div>
+        <div class="field">
+          <label>数量</label>
+          <input id="count" type="number" min="1" max="100" value="1">
+        </div>
+      </div>
+      <button class="btn" type="submit" id="go">生 成</button>
+    </form>
+    <p class="msg" id="msg"></p>
+    <div class="out" id="out" style="display:none"></div>
+    <p class="foot">ONYX · v1.0 · <a href="/">返回首页</a></p>
+  </div>
+
+  <script src="/bg.js" defer></script>
+  <script src="/cursor.js" defer></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const type = $('type');
+    type.addEventListener('change', () => {
+      $('days-wrap').style.display = type.value === 'permanent' ? 'none' : '';
+    });
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = $('token').value.trim();
+      if (!token) { setMsg('请先输入管理员令牌', true); return; }
+      const permanent = type.value === 'permanent';
+      const days = Math.max(1, parseInt($('days').value, 10) || 30);
+      const count = Math.max(1, Math.min(100, parseInt($('count').value, 10) || 1));
+
+      $('go').disabled = true;
+      try {
+        const r = await fetch('/api/admin/keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+          body: JSON.stringify({ permanent, days, count }),
+        });
+        const data = await r.json();
+        if (!data.ok) { setMsg(data.message || '生成失败', true); $('out').style.display = 'none'; return; }
+        setMsg(data.message || '已生成');
+        $('out').style.display = '';
+        $('out').textContent = (data.keys || []).join('\n');
+      } catch {
+        setMsg('网络错误，请重试', true);
+      } finally {
+        $('go').disabled = false;
+      }
+    });
+
+    function setMsg(text, isErr) {
+      const m = $('msg');
+      m.textContent = text;
+      m.className = 'msg ' + (isErr ? 'err' : 'ok');
+    }
+  </script>
+</body>
+</html>
