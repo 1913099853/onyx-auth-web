@@ -156,10 +156,17 @@
 
     function setMsg(text, isErr) {
       const m = $('msg');
+      if (isErr) {
+        m.textContent = '';
+        m.className = 'msg';
+        if (window.onyxToast) window.onyxToast(text, 'err');
+        return;
+      }
       m.textContent = text;
-      m.className = 'msg ' + (isErr ? 'err' : 'ok');
+      m.className = 'msg ok';
     }
   </script>
 <script src="/protect.js" defer></script>
+<script src="/toast.js" defer></script>
 </body>
 </html>

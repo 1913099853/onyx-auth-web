@@ -219,7 +219,11 @@
     const key = $('key-input').value.trim();
     const msg = $('msg-redeem');
 
-    if (!key) { msg.textContent = '请输入卡密'; msg.className = 'msg err'; return; }
+    if (!key) {
+      msg.textContent = ''; msg.className = 'msg';
+      if (window.onyxToast) window.onyxToast('请输入卡密', 'err');
+      return;
+    }
 
     msg.textContent = '激活中…';
     msg.className = 'msg';
@@ -233,7 +237,11 @@
       });
       const data = await res.json();
 
-      if (!data.ok) { msg.textContent = data.message || '激活失败'; msg.className = 'msg err'; return; }
+      if (!data.ok) {
+        msg.textContent = ''; msg.className = 'msg';
+        if (window.onyxToast) window.onyxToast(data.message || '激活失败', 'err');
+        return;
+      }
 
       msg.textContent = data.message;
       msg.className = 'msg ok';
@@ -241,8 +249,8 @@
       $('info-exp').textContent = data.permanent ? '永久有效'
         : new Date(data.expiresAt).toLocaleDateString('zh-CN');
     } catch {
-      msg.textContent = '无法连接服务器';
-      msg.className = 'msg err';
+      msg.textContent = ''; msg.className = 'msg';
+      if (window.onyxToast) window.onyxToast('无法连接服务器', 'err');
     } finally {
       $('btn-redeem').disabled = false;
     }
@@ -255,5 +263,6 @@
 <script src="/bg.js" defer></script>
 <script src="/cursor.js" defer></script>
 <script src="/protect.js" defer></script>
+<script src="/toast.js" defer></script>
 </body>
 </html>

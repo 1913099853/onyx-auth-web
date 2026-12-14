@@ -159,6 +159,12 @@
   if (!token) { location.href = '/panel'; return; }
 
   function setMsg(el, text, kind) {
+    if (kind === 'err') {
+      el.textContent = '';
+      el.className = 'msg';
+      if (window.onyxToast) window.onyxToast(text, 'err');
+      return;
+    }
     el.textContent = text || '';
     el.className = 'msg' + (kind ? ' ' + kind : '');
   }
@@ -222,5 +228,6 @@
 <script src="/bg.js" defer></script>
 <script src="/cursor.js" defer></script>
 <script src="/protect.js" defer></script>
+<script src="/toast.js" defer></script>
 </body>
 </html>
