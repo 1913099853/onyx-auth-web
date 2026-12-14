@@ -19,7 +19,7 @@
       html:
         '<h1>安装启动器</h1>' +
         '<h2>下载</h2>' +
-        '<p>打开 <a href="/download">下载页</a>，下载 <code>OnyxLauncher.exe</code>（约 68 MB）。</p>' +
+        '<p>打开 <a href="/download">下载页</a>，下载 <code>OnyxLauncher.exe</code>（约 69 MB）。</p>' +
         '<h2>运行</h2>' +
         '<ul>' +
         '<li>把下载的 <code>OnyxLauncher.exe</code> 放到任意目录，例如 <code>D:/ONYX</code>。</li>' +
@@ -27,16 +27,9 @@
         '</ul>' +
         '<h2>登录</h2>' +
         '<p>启动器使用网站账号。首次使用请先在 <a href="/panel">注册页面</a> 创建账号，再回到启动器登录。</p>' +
-        '<h2>单机菜单的文件</h2>' +
-        '<p>把下面这些文件放进游戏根目录（<code>GTA5_Enhanced.exe</code> 同级）：</p>' +
-        '<pre><code>ScriptHookV.dll\n' +
-        'dinput8.dll\n' +
-        'ScriptHookVDotNet.asi\n' +
-        'ScriptHookVDotNet3.dll\n' +
-        'ScriptHookVDotNet2.dll\n' +
-        'ScriptHookVDotNet.ini\n' +
-        'MinHook.x64.dll</code></pre>' +
-        '<p>然后在启动器点「安装脚本」，或手动把 <code>MyFirstMod.dll</code> 放进游戏目录下的 <code>scripts</code> 文件夹。</p>'
+        '<h2>安装单机菜单</h2>' +
+        '<p>在启动器首页点「安装脚本」，会自动把 SHVDN 底座和菜单 dll 装进游戏目录，不用手动放文件。</p>' +
+        '<p>还需要把 ScriptHookV 的 <code>ScriptHookV.dll</code> 和 <code>dinput8.dll</code> 放到游戏根目录（从 dev-c.com 下载）。</p>'
     },
     {
       id: 'menu', group: '开始', title: '菜单使用',
