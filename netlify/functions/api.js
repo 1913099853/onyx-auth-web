@@ -30,7 +30,8 @@ function createStore(event) {
   if (event && event.blobs) {
     try { connectLambda(event); } catch { /* 失败会在 getStore 时给出明确错误 */ }
   }
-  return getStore('onyx');
+  // 强一致性：避免注册/改密后立刻登录读不到刚写入的数据
+  return getStore({ name: 'onyx', consistency: 'strong' });
 }
 
 function json(statusCode, obj) {
