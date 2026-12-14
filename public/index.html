@@ -181,6 +181,12 @@
     .hero h1 { font-size: 54px; letter-spacing: 5px; }
     .nav-links { display: none; }
   }
+  .feature-shot {
+    display: block; border-radius: 16px; overflow: hidden;
+    border: 1px solid #2a2440;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(170, 90, 250, .08);
+  }
+  .feature-shot img { display: block; width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -248,6 +254,17 @@
     </div>
   </section>
 
+  <section class="block" id="feature-map">
+    <div class="sec-head">
+      <div class="kicker">Feature Map</div>
+      <h2>功能总览</h2>
+      <p>21 项菜单功能、5 个分类，一张图看完。</p>
+    </div>
+    <a class="feature-shot" href="/onyx-features.png" target="_blank" rel="noopener">
+      <img src="/onyx-features.png" alt="ONYX 功能总览">
+    </a>
+  </section>
+
   <section class="block" id="features">
     <div class="sec-head">
       <div class="kicker">Why ONYX</div>
@@ -261,8 +278,8 @@
       </div>
       <div class="card">
         <div class="icon">⌂</div>
-        <h3>本地优先</h3>
-        <p>账号、配置、脚本全部存在你自己的电脑上，不依赖任何远程服务。</p>
+        <h3>本地运行</h3>
+        <p>脚本和配置在本机加载，账号与卡密线上同步，换台电脑也能登录。</p>
       </div>
       <div class="card">
         <div class="icon">↻</div>
@@ -302,6 +319,7 @@
       <div class="foot-links">
         <a href="/panel">面板</a>
         <a href="#products">产品</a>
+        <a href="/docs/">文档</a>
         <a href="/menu">菜单</a>
         <a href="/download">下载</a>
       </div>
