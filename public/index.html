@@ -2,8 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/logo-mark.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ONYX — 单机脚本平台</title>
+<title>ONYX</title>
 <meta name="description" content="ONYX：为单机 GTA5 打造的脚本平台。干净的界面，可靠的工具，你的游戏你做主。">
 <style>
   :root {
@@ -42,7 +44,7 @@
     height: 62px; display: flex; align-items: center; gap: 28px;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 2px; font-size: 17px; }
-  .brand svg { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(170, 90, 250, .5)); }
+  .brand img { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(170, 90, 250, .5)); }
   .nav-links { display: flex; gap: 26px; margin-left: 14px; font-size: 14px; color: var(--dim); }
   .nav-links a { transition: color .18s; }
   .nav-links a:hover { color: var(--text); }
@@ -88,6 +90,10 @@
     display: inline-block; padding: 5px 14px; border-radius: 999px;
     border: 1px solid #33274d; background: rgba(170, 90, 250, .08);
     color: var(--accent-light); font-size: 12px; letter-spacing: 1px; margin-bottom: 22px;
+  }
+  .hero-logo {
+    width: 86px; height: 86px; display: block; margin: 0 auto 10px;
+    filter: drop-shadow(0 0 22px rgba(170, 90, 250, .45));
   }
   .hero h1 {
     margin: 0; font-size: 76px; line-height: 1; letter-spacing: 8px; font-weight: 800;
@@ -182,18 +188,7 @@
   <header class="nav">
     <div class="nav-inner">
       <a class="brand" href="/">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <defs>
-            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/>
-            </linearGradient>
-          </defs>
-          <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round"/>
-          <polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/>
-          <polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/>
-          <polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/>
-          <line x1="34" y1="74" x2="86" y2="44" stroke="#0b0b0e" stroke-width="5" stroke-linecap="round"/>
-        </svg>
+        <img src="/logo-mark.png" alt="">
         ONYX
       </a>
       <nav class="nav-links">
@@ -210,6 +205,7 @@
 
   <section class="hero">
     <div class="badge">v1.0 · 全新发布</div>
+    <img class="hero-logo" src="/logo-mark.png" alt="ONYX">
     <h1>ONYX</h1>
     <div class="tag">单 机 脚 本 平 台</div>
     <p class="lead">
