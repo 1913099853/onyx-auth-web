@@ -45,11 +45,11 @@
         '<h2>按键</h2>' +
         '<table>' +
         '<tr><th>按键</th><th>功能</th></tr>' +
-        '<tr><td>↑ / ↓</td><td>选择项目</td></tr>' +
-        '<tr><td>← / →</td><td>调整数值</td></tr>' +
-        '<tr><td>Enter</td><td>确认 / 开关</td></tr>' +
-        '<tr><td>Q / E</td><td>切换页签</td></tr>' +
-        '<tr><td>Backspace</td><td>关闭菜单</td></tr>' +
+        '<tr><td>F6</td><td>呼出 / 隐藏菜单</td></tr>' +
+        '<tr><td>方向键</td><td>控制上下左右（左右用于调数值）</td></tr>' +
+        '<tr><td>Enter</td><td>确认 / 选中功能 / 进入子菜单</td></tr>' +
+        '<tr><td>Backspace</td><td>返回 / 退出</td></tr>' +
+        '<tr><td>F12</td><td>设置呼出键</td></tr>' +
         '</table>' +
         '<h2>功能分类（共 32 项）</h2>' +
         '<ul>' +
