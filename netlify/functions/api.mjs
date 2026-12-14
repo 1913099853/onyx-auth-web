@@ -1,15 +1,13 @@
-'use strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// ONYX 账号接口 —— Netlify Function 版
-// 数据存在 Netlify Blobs（无需数据库），路由通过 netlify.toml 的 /api/* 重写到本函数。
-
-const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
+// ONYX 账号接口 —— Netlify Functions v2（默认导出）+ Netlify Blobs
+// 路由通过 netlify.toml 的 /api/* 重写到本函数。
 
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000; // 7 天
 
-function createStore(event) {
+async function createStore() {
   // 本地测试用：ONYX_DEV_BLOBS_DIR 指向一个目录，用文件模拟 Blobs
   if (process.env.ONYX_DEV_BLOBS_DIR) {
     const dir = process.env.ONYX_DEV_BLOBS_DIR;
@@ -25,52 +23,25 @@ function createStore(event) {
     };
   }
 
-  const { getStore, connectLambda } = require('@netlify/blobs');
-  // Functions v1（exports.handler）没有自动注入 Blobs 环境，需要先 connectLambda
-  if (event && event.blobs) {
-    try { connectLambda(event); } catch { /* 失败会在 getStore 时给出明确错误 */ }
-  }
+  const { getStore } = await import('@netlify/blobs');
   // 强一致性：避免注册/改密后立刻登录读不到刚写入的数据
   return getStore({ name: 'onyx', consistency: 'strong' });
 }
 
-function json(statusCode, obj) {
-  return {
-    statusCode,
+function json(status, obj) {
+  return new Response(JSON.stringify(obj), {
+    status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
     },
-    body: JSON.stringify(obj),
-  };
+  });
 }
 
-function headersOf(event) {
-  const out = {};
-  const src = event.headers || {};
-  for (const k of Object.keys(src)) out[k.toLowerCase()] = src[k];
-  return out;
-}
-
-function routeOf(event) {
-  let p = '';
-  try { p = new URL(event.rawUrl).pathname; } catch { p = ''; }
-  if (!p) p = event.path || '';
-  const m = p.match(/\/api(\/.*)?$/);
-  const r = m ? (m[1] || '/') : p;
+function routeOf(pathname) {
+  const m = pathname.match(/\/api(\/.*)?$/);
+  const r = m ? (m[1] || '/') : pathname;
   return r.startsWith('/') ? r : '/' + r;
-}
-
-function parseBody(event) {
-  try {
-    if (event.isBase64Encoded) {
-      const raw = Buffer.from(event.body || '', 'base64').toString('utf8');
-      return raw ? JSON.parse(raw) : {};
-    }
-    return event.body ? JSON.parse(event.body) : {};
-  } catch {
-    return null;
-  }
 }
 
 function hashPassword(password, saltHex) {
@@ -99,8 +70,8 @@ function makeKey() {
   return 'ONYX-' + hex.slice(0, 4) + '-' + hex.slice(4, 8) + '-' + hex.slice(8, 12);
 }
 
-async function getSession(store, event) {
-  const auth = headersOf(event).authorization || '';
+async function getSession(store, request) {
+  const auth = request.headers.get('authorization') || '';
   if (!auth.startsWith('Bearer ')) return null;
   const token = auth.slice(7);
   if (!token) return null;
@@ -116,19 +87,29 @@ async function getSession(store, event) {
   return { token, username: s.username, sessions };
 }
 
-exports.handler = async (event) => {
+async function readJson(request) {
   try {
-    const route = routeOf(event);
-    const method = (event.httpMethod || 'GET').toUpperCase();
+    const raw = await request.text();
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return null;
+  }
+}
+
+export default async function handler(request) {
+  try {
+    const url = new URL(request.url);
+    const route = routeOf(url.pathname);
+    const method = request.method.toUpperCase();
 
     if (method === 'GET' && route === '/health') {
       return json(200, { ok: true, service: 'onyx-auth', time: Date.now() });
     }
 
-    const store = createStore(event);
+    const store = await createStore();
 
     if (method === 'POST' && route === '/register') {
-      const body = parseBody(event);
+      const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
 
       const err = validateCredentials(body.username, body.password);
@@ -146,7 +127,7 @@ exports.handler = async (event) => {
     }
 
     if (method === 'POST' && route === '/login') {
-      const body = parseBody(event);
+      const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
 
       const err = validateCredentials(body.username, body.password);
@@ -172,10 +153,10 @@ exports.handler = async (event) => {
     }
 
     if (method === 'POST' && route === '/change-password') {
-      const s = await getSession(store, event);
+      const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
 
-      const body = parseBody(event);
+      const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
 
       const users = await loadJson(store, 'users');
@@ -202,10 +183,10 @@ exports.handler = async (event) => {
     }
 
     if (method === 'POST' && route === '/redeem') {
-      const s = await getSession(store, event);
+      const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
 
-      const body = parseBody(event);
+      const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
 
       const key = String(body.key || '').trim().toUpperCase();
@@ -249,7 +230,7 @@ exports.handler = async (event) => {
     }
 
     if (method === 'GET' && route === '/me') {
-      const s = await getSession(store, event);
+      const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
       const users = await loadJson(store, 'users');
       const u = users[s.username] || {};
@@ -262,7 +243,7 @@ exports.handler = async (event) => {
     }
 
     if (method === 'POST' && route === '/logout') {
-      const s = await getSession(store, event);
+      const s = await getSession(store, request);
       if (s) {
         const sessions = await loadJson(store, 'sessions');
         delete sessions[s.token];
@@ -274,12 +255,12 @@ exports.handler = async (event) => {
     // 管理员生成卡密（需在 Netlify 环境变量里设置 ONYX_ADMIN_TOKEN）
     if (method === 'POST' && route === '/admin/keys') {
       const expected = process.env.ONYX_ADMIN_TOKEN || '';
-      const provided = headersOf(event)['x-admin-token'] || '';
+      const provided = request.headers.get('x-admin-token') || '';
       if (!expected || provided !== expected) {
         return json(403, { ok: false, message: '管理员令牌不正确' });
       }
 
-      const body = parseBody(event) || {};
+      const body = (await readJson(request)) || {};
       const permanent = !!body.permanent;
       const days = Math.max(1, parseInt(body.days, 10) || 30);
       const count = Math.min(100, Math.max(1, parseInt(body.count, 10) || 1));
@@ -304,7 +285,7 @@ exports.handler = async (event) => {
     }
 
     return json(404, { ok: false, message: '未知接口' });
-  } catch (e) {
+  } catch {
     return json(500, { ok: false, message: '服务器错误' });
   }
-};
+}
