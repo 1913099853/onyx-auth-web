@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/logo-mark.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX</title>
+<link rel="stylesheet" href="/doc-assets/docs.css">
+</head>
+<body>
+  <header class="top">
+    <button class="menu-toggle" id="menuToggle" aria-label="打开目录">☰</button>
+    <a class="brand" href="/">
+      <img src="/logo-mark.png" alt="">
+      ONYX <small>文档</small>
+    </a>
+    <div class="search">
+      <input id="search" placeholder="搜索教程  Ctrl K" maxlength="40" autocomplete="off">
+      <div class="search-pop" id="searchPop"></div>
+    </div>
+    <a class="home-link" href="/">返回官网</a>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <article class="article" id="article"></article>
+    </main>
+  </div>
+
+  <script src="/cursor.js" defer></script>
+  <script src="/doc-assets/docs.js"></script>
+</body>
+</html>
