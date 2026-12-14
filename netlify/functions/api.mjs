@@ -108,6 +108,15 @@ export default async function handler(request) {
 
     const store = await createStore();
 
+    // 公开统计：注册用户数 + 最近用户（只返回用户名）
+    if (method === 'GET' && route === '/stats') {
+      const users = await loadJson(store, 'users');
+      const names = Object.keys(users).sort(function (a, b) {
+        return (Number(users[b] && users[b].createdAt) || 0) - (Number(users[a] && users[a].createdAt) || 0);
+      });
+      return json(200, { ok: true, count: names.length, users: names.slice(0, 30) });
+    }
+
     if (method === 'POST' && route === '/register') {
       const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });

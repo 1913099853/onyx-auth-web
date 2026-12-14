@@ -111,7 +111,7 @@
   /* ---------- 数据 ---------- */
   .stats {
     max-width: 880px; margin: 64px auto 0; padding: 0 24px;
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
   }
   .stat { text-align: center; padding: 6px 0; }
   .stat b { display: block; font-size: 30px; font-weight: 700; letter-spacing: 1px; }
@@ -187,6 +187,11 @@
     box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(170, 90, 250, .08);
   }
   .feature-shot img { display: block; width: 100%; height: auto; }
+  .user-wall { display: flex; flex-wrap: wrap; gap: 10px; }
+  .user-chip {
+    padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); color: #c7c7d1; font-size: 13px; letter-spacing: .5px;
+  }
 </style>
 </head>
 <body>
@@ -229,6 +234,7 @@
     <div class="stat"><b>1</b><span>支持的游戏</span></div>
     <div class="stat"><b>31</b><span>菜单功能</span></div>
     <div class="stat"><b>v1.0</b><span>当前版本</span></div>
+    <div class="stat"><b id="userCount">-</b><span>注册用户</span></div>
     <div class="stat"><b>100%</b><span>本地运行</span></div>
   </div>
 
@@ -252,6 +258,15 @@
         <span class="arrow">→</span>
       </a>
     </div>
+  </section>
+
+  <section class="block" id="users">
+    <div class="sec-head">
+      <div class="kicker">Community</div>
+      <h2>正在使用 ONYX</h2>
+      <p id="userSub">加载中…</p>
+    </div>
+    <div class="user-wall" id="userWall"></div>
   </section>
 
   <section class="block" id="feature-map">
@@ -328,5 +343,33 @@
 
 <script src="/bg.js" defer></script>
 <script src="/cursor.js" defer></script>
+<script>
+(function () {
+  fetch('/api/stats', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok) return;
+    var count = document.getElementById('userCount');
+    if (count) count.textContent = d.count;
+    var sub = document.getElementById('userSub');
+    if (sub) sub.textContent = '已有 ' + d.count + ' 位用户注册使用 ONYX。';
+    var wall = document.getElementById('userWall');
+    if (!wall) return;
+    wall.textContent = '';
+    var names = d.users || [];
+    if (!names.length) {
+      var empty = document.createElement('span');
+      empty.className = 'user-chip';
+      empty.textContent = '还没有用户';
+      wall.appendChild(empty);
+      return;
+    }
+    names.forEach(function (name) {
+      var chip = document.createElement('span');
+      chip.className = 'user-chip';
+      chip.textContent = name;
+      wall.appendChild(chip);
+    });
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
