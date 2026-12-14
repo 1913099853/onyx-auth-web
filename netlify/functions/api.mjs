@@ -253,6 +253,17 @@ export default async function handler(request) {
     }
 
     // 管理员生成卡密（需在 Netlify 环境变量里设置 ONYX_ADMIN_TOKEN）
+    if (method === 'GET' && route === '/admin/keys') {
+      const expected = process.env.ONYX_ADMIN_TOKEN || '';
+      const provided = request.headers.get('x-admin-token') || '';
+      if (!expected || provided !== expected) {
+        return json(403, { ok: false, message: '管理员令牌不正确' });
+      }
+      const keys = await loadJson(store, 'keys');
+      return json(200, { ok: true, keys });
+    }
+
+    // 管理员生成卡密（需在 Netlify 环境变量里设置 ONYX_ADMIN_TOKEN）
     if (method === 'POST' && route === '/admin/keys') {
       const expected = process.env.ONYX_ADMIN_TOKEN || '';
       const provided = request.headers.get('x-admin-token') || '';
