@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX 菜单 — ONYX</title>
+<style>
+  :root {
+    --bg: #0b0b0e;
+    --card: #131318;
+    --border: #26262e;
+    --accent: #aa5afa;
+    --accent-light: #c484ff;
+    --text: #ececf4;
+    --dim: #8c8c96;
+    --faint: #5a5864;
+    --ok: #5cdc8e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+  }
+  a { color: inherit; text-decoration: none; }
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 11, 14, .82); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    height: 62px; display: flex; align-items: center; gap: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 2px; font-size: 17px; }
+  .brand svg { width: 26px; height: 26px; }
+  .nav-links { display: flex; gap: 26px; margin-left: 14px; font-size: 14px; color: var(--dim); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 11px 22px; border-radius: 9px; font-size: 14px; font-weight: 600;
+    background: linear-gradient(135deg, #b464ff, #7d3ad4); color: #fff;
+    transition: filter .18s, box-shadow .18s;
+  }
+  .btn:hover { filter: brightness(1.1); box-shadow: 0 8px 26px rgba(170, 90, 250, .28); }
+  .btn.small { padding: 8px 16px; font-size: 13px; }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 500; }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  .crumb { padding: 30px 0 0; font-size: 12.5px; color: var(--faint); }
+  .crumb a:hover { color: var(--dim); }
+  .head { padding: 26px 0 6px; }
+  .head h1 { margin: 0; font-size: 40px; letter-spacing: 2px; }
+  .meta { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .tag {
+    display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px;
+    border: 1px solid #2d5b41; color: var(--ok); background: rgba(92, 220, 142, .08);
+  }
+  .tag.purple { border-color: #33274d; color: var(--accent-light); background: rgba(170, 90, 250, .08); }
+  .head p { margin: 18px 0 0; color: var(--dim); font-size: 14.5px; line-height: 1.9; max-width: 640px; }
+  .cta { display: flex; gap: 12px; margin: 26px 0 0; flex-wrap: wrap; }
+
+  h2.sec { margin: 56px 0 18px; font-size: 22px; letter-spacing: 1px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+  .grid.four { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .card p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.8; }
+  .card .num { font-size: 12px; color: var(--accent); letter-spacing: 2px; margin-bottom: 10px; }
+
+  .cat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 14px;
+  }
+  .cat-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+  .cat-head h3 { margin: 0; font-size: 16px; }
+  .cat-head span { color: var(--faint); font-size: 12px; }
+  .items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .item {
+    padding: 6px 12px; border-radius: 8px; font-size: 13px; color: #cfcfda;
+    border: 1px solid #202028; background: #0f0f13;
+  }
+  .item:hover { border-color: #4a3572; color: var(--text); }
+
+  footer { margin-top: 80px; border-top: 1px solid var(--border); padding: 30px 24px 40px; }
+  .foot { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; color: var(--faint); font-size: 12.5px; }
+
+  @media (max-width: 820px) {
+    .grid, .grid.four { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .head h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/>
+        </linearGradient></defs>
+        <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round"/>
+        <polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/>
+        <polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/>
+        <polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/>
+      </svg>
+      ONYX
+    </a>
+    <nav class="nav-links">
+      <a href="/#products">产品</a>
+      <a href="/#features">特性</a>
+      <a href="/download">下载</a>
+      <a href="/panel">面板</a>
+    </nav>
+    <div class="nav-spacer"></div>
+    <a class="btn small" href="/panel">登录面板</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="crumb"><a href="/">首页</a> / 产品 / ONYX 菜单</div>
+
+  <div class="head">
+    <h1>ONYX 菜单</h1>
+    <div class="meta">
+      <span class="tag">单机模式</span>
+      <span class="tag purple">v1.0</span>
+      <span class="tag purple">20 项功能</span>
+    </div>
+    <p>
+      横向导航 + 状态卡片 + 紫色强调色，五个分类二十项功能。
+      全部由 C# 脚本实现，通过 ScriptHookVDotNet 加载，源码完整在你手里。
+    </p>
+    <div class="cta">
+      <a class="btn" href="/download">获取脚本</a>
+      <a class="btn ghost" href="/panel">登录面板</a>
+    </div>
+  </div>
+
+  <h2 class="sec">亮点</h2>
+  <div class="grid four">
+    <div class="card"><div class="num">01</div><h3>角色</h3><p>无敌、无限体力、隐身、回满血甲、清除通缉。</p></div>
+    <div class="card"><div class="num">02</div><h3>载具</h3><p>七种载具生成、无敌、修理、删除、引擎倍率。</p></div>
+    <div class="card"><div class="num">03</div><h3>世界</h3><p>天气与时间控制、警察无视、行人密度调节。</p></div>
+    <div class="card"><div class="num">04</div><h3>界面</h3><p>推页动画、聚焦过渡、配置持久化、键位提示。</p></div>
+  </div>
+
+  <h2 class="sec">全部功能</h2>
+
+  <div class="cat">
+    <div class="cat-head"><h3>人物</h3><span>6 项</span></div>
+    <div class="items">
+      <span class="item">无敌模式</span>
+      <span class="item">无限体力</span>
+      <span class="item">隐身</span>
+      <span class="item">回满血量和护甲</span>
+      <span class="item">清除通缉</span>
+      <span class="item">传送到地图标记点</span>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head"><h3>载具</h3><span>5 项</span></div>
+    <div class="items">
+      <span class="item">Adder 灵蛇</span>
+      <span class="item">Zentorno 尊托诺</span>
+      <span class="item">T20</span>
+      <span class="item">Kuruma 骷髅马</span>
+      <span class="item">Insurgent 叛乱</span>
+      <span class="item">Buzzard 小鸟</span>
+      <span class="item">Lazer 天煞</span>
+      <span class="item">载具无敌</span>
+      <span class="item">修理当前载具</span>
+      <span class="item">删除当前载具</span>
+      <span class="item">引擎动力倍率</span>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head"><h3>武器</h3><span>3 项</span></div>
+    <div class="items">
+      <span class="item">无限弹夹</span>
+      <span class="item">爆炸子弹</span>
+      <span class="item">获得全部武器</span>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head"><h3>世界</h3><span>4 项</span></div>
+    <div class="items">
+      <span class="item">天气（10 种）</span>
+      <span class="item">时间</span>
+      <span class="item">警察无视</span>
+      <span class="item">行人密度</span>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head"><h3>设置</h3><span>2 项</span></div>
+    <div class="items">
+      <span class="item">保存设置</span>
+      <span class="item">关于 ONYX</span>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div class="cat-head"><h3>界面与交互</h3><span>框架</span></div>
+    <div class="items">
+      <span class="item">顶部横排导航</span>
+      <span class="item">三张状态卡片</span>
+      <span class="item">推页切换动画</span>
+      <span class="item">输入框聚焦动画</span>
+      <span class="item">圆角自绘控件</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot">
+    <div>© 2026 ONYX</div>
+    <div><a href="/">返回首页</a></div>
+  </div>
+</footer>
+
+<script src="/bg.js" defer></script>
+<script src="/cursor.js" defer></script>
+</body>
+</html>

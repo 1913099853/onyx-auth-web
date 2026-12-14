@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX · 登录</title>
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --card: #141418;
+    --field: #131316;
+    --field-focus: #19181e;
+    --border: #2a2a30;
+    --accent: #aa5afa;
+    --accent-light: #c484ff;
+    --text: #eaeaf2;
+    --dim: #8c8c94;
+    --faint: #585660;
+    --ok: #5cdc8e;
+    --err: #f06470;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(700px 380px at 50% 0%, rgba(170, 90, 250, .13), transparent 70%),
+      radial-gradient(500px 300px at 80% 100%, rgba(90, 60, 160, .10), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    width: 420px;
+    max-width: calc(100vw - 32px);
+    background: var(--card);
+    border: 1px solid #2a2440;
+    border-radius: 16px;
+    padding: 34px 36px 28px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(170, 90, 250, .05);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .logo { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 0 10px rgba(170, 90, 250, .45)); }
+  .brand h1 { font-size: 22px; letter-spacing: 2px; margin: 0; font-weight: 700; }
+  .brand span { font-size: 11px; color: var(--accent); letter-spacing: 3px; margin-left: auto; }
+  .screen { animation: fadeUp .28s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  h2 { margin: 0 0 4px; font-size: 19px; font-weight: 600; }
+  .sub { margin: 0 0 20px; font-size: 12px; color: var(--faint); }
+  .field { margin-bottom: 12px; position: relative; }
+  .field input {
+    width: 100%;
+    padding: 13px 14px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+  }
+  .field input::placeholder { color: #5f5d68; }
+  .field input:focus {
+    background: var(--field-focus);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(170, 90, 250, .12);
+  }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #fff;
+    background: linear-gradient(135deg, #b464ff, #7d3ad4);
+    transition: transform .12s, filter .18s, box-shadow .18s;
+  }
+  .btn:hover { filter: brightness(1.1); box-shadow: 0 6px 20px rgba(170, 90, 250, .28); }
+  .btn:active { transform: scale(.985); }
+  .btn.ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    letter-spacing: 1px;
+    margin-top: 10px;
+    font-weight: 400;
+  }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--text); box-shadow: none; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg {
+    min-height: 20px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    text-align: center;
+    color: var(--dim);
+    transition: color .2s;
+  }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+  .alt {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--dim);
+  }
+  .alt a { color: var(--accent-light); text-decoration: none; cursor: pointer; }
+  .alt a:hover { text-decoration: underline; }
+  .logged { text-align: center; padding: 10px 0 4px; }
+  .logged .avatar {
+    width: 64px; height: 64px; margin: 0 auto 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b464ff, #5b2a9e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700;
+    box-shadow: 0 0 26px rgba(170, 90, 250, .4);
+  }
+  .logged .who { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .logged .hint { font-size: 12px; color: var(--dim); }
+  .hidden { display: none; }
+  .foot { margin-top: 18px; text-align: center; font-size: 11px; color: #3d3b46; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/>
+          </linearGradient>
+        </defs>
+        <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+        <polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/>
+        <polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/>
+        <polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/>
+        <line x1="34" y1="74" x2="86" y2="44" stroke="#0c0c0f" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h1>ONYX</h1>
+      <span>ACCOUNT</span>
+    </div>
+
+    <!-- 登录 -->
+    <section id="screen-login" class="screen">
+      <h2>欢迎回来</h2>
+      <p class="sub">登录 ONYX</p>
+      <form id="form-login" autocomplete="off">
+        <div class="field"><input id="login-user" placeholder="账号" maxlength="20"></div>
+        <div class="field"><input id="login-pass" type="password" placeholder="密码" maxlength="64"></div>
+        <button class="btn" type="submit" id="btn-login">登 录</button>
+      </form>
+      <p class="msg" id="msg-login"></p>
+      <p class="alt">没有账号？ <a id="to-register">创建一个</a></p>
+    </section>
+
+    <!-- 注册 -->
+    <section id="screen-register" class="screen hidden">
+      <h2>创建账号</h2>
+      <p class="sub">账号 3–20 位 · 密码至少 6 位</p>
+      <form id="form-register" autocomplete="off">
+        <div class="field"><input id="reg-user" placeholder="账号" maxlength="20"></div>
+        <div class="field"><input id="reg-pass" type="password" placeholder="密码" maxlength="64"></div>
+        <div class="field"><input id="reg-pass2" type="password" placeholder="再次输入密码" maxlength="64"></div>
+        <button class="btn" type="submit" id="btn-register">创 建</button>
+      </form>
+      <p class="msg" id="msg-register"></p>
+      <p class="alt">已有账号？ <a id="to-login">返回登录</a></p>
+    </section>
+
+    <!-- 已登录 -->
+    <section id="screen-logged" class="screen hidden">
+      <div class="logged">
+        <div class="avatar" id="avatar">?</div>
+        <div class="who" id="who">-</div>
+        <div class="hint">已登录</div>
+      </div>
+      <button class="btn ghost" id="btn-logout">退出登录</button>
+    </section>
+
+    <p class="foot">ONYX · v1.0 · <a href="/" style="color:#8c8c94">返回首页</a></p>
+  </div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const screens = { login: $('screen-login'), register: $('screen-register'), logged: $('screen-logged') };
+
+  function show(name) {
+    for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
+    // 重新触发入场动画
+    const s = screens[name];
+    s.classList.remove('screen'); void s.offsetWidth; s.classList.add('screen');
+  }
+
+  function setMsg(el, text, kind) {
+    el.textContent = text || '';
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    let data = {};
+    try { data = await res.json(); } catch {}
+    return { res, data };
+  }
+
+  function post(path, body, token) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    return api(path, { method: 'POST', headers, body: JSON.stringify(body) });
+  }
+
+  // ---------------- 登录 ----------------
+  $('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const user = $('login-user').value.trim();
+    const pass = $('login-pass').value;
+    const msg = $('msg-login');
+
+    if (!user || !pass) { setMsg(msg, '请输入账号和密码', 'err'); return; }
+
+    setMsg(msg, '登录中…');
+    $('btn-login').disabled = true;
+
+    try {
+      const { data } = await post('/api/login', { username: user, password: pass });
+      if (!data.ok) { setMsg(msg, data.message || '登录失败', 'err'); return; }
+
+      localStorage.setItem('onyx_token', data.token);
+      localStorage.setItem('onyx_user', data.username);
+      location.href = '/dashboard';
+    } catch {
+      setMsg(msg, '无法连接服务器', 'err');
+    } finally {
+      $('btn-login').disabled = false;
+    }
+  });
+
+  // ---------------- 注册 ----------------
+  $('form-register').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const user = $('reg-user').value.trim();
+    const pass = $('reg-pass').value;
+    const pass2 = $('reg-pass2').value;
+    const msg = $('msg-register');
+
+    if (user.length < 3 || user.length > 20) { setMsg(msg, '账号长度需要 3 到 20 个字符', 'err'); return; }
+    if (pass.length < 6) { setMsg(msg, '密码至少 6 位', 'err'); return; }
+    if (pass !== pass2) { setMsg(msg, '两次输入的密码不一致', 'err'); return; }
+
+    setMsg(msg, '创建中…');
+    $('btn-register').disabled = true;
+
+    try {
+      const { data } = await post('/api/register', { username: user, password: pass });
+      if (!data.ok) { setMsg(msg, data.message || '注册失败', 'err'); return; }
+
+      setMsg(msg, data.message || '注册成功', 'ok');
+      $('login-user').value = user;
+      $('login-pass').value = pass;
+      setTimeout(() => { show('login'); setMsg($('msg-login'), '账号已创建，请登录', 'ok'); }, 700);
+    } catch {
+      setMsg(msg, '无法连接服务器', 'err');
+    } finally {
+      $('btn-register').disabled = false;
+    }
+  });
+
+  // ---------------- 已登录 ----------------
+  function enterLogged(name) {
+    $('who').textContent = name;
+    $('avatar').textContent = (name || '?').slice(0, 1).toUpperCase();
+    show('logged');
+  }
+
+  $('btn-logout').addEventListener('click', async () => {
+    const token = localStorage.getItem('onyx_token');
+    try { await post('/api/logout', {}, token); } catch {}
+    localStorage.removeItem('onyx_token');
+    localStorage.removeItem('onyx_user');
+    show('login');
+    setMsg($('msg-login'), '已退出登录');
+  });
+
+  // ---------------- 切换 ----------------
+  $('to-register').addEventListener('click', () => { setMsg($('msg-register')); show('register'); });
+  $('to-login').addEventListener('click', () => { setMsg($('msg-login')); show('login'); });
+
+  // ---------------- 启动时检查会话 ----------------
+  (async function boot() {
+    const token = localStorage.getItem('onyx_token');
+    if (!token) return;
+    try {
+      const { data } = await api('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (data.ok) { location.href = '/dashboard'; return; }
+      else { localStorage.removeItem('onyx_token'); localStorage.removeItem('onyx_user'); }
+    } catch {}
+  })();
+})();
+</script>
+<script src="/bg.js" defer></script>
+<script src="/cursor.js" defer></script>
+</body>
+</html>

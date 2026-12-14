@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX — 单机脚本平台</title>
+<meta name="description" content="ONYX：为单机 GTA5 打造的脚本平台。干净的界面，可靠的工具，你的游戏你做主。">
+<style>
+  :root {
+    --bg: #0b0b0e;
+    --bg2: #101015;
+    --card: #131318;
+    --border: #26262e;
+    --accent: #aa5afa;
+    --accent-light: #c484ff;
+    --accent-dim: #7b3fd0;
+    --text: #ececf4;
+    --dim: #8c8c96;
+    --faint: #5a5864;
+    --ok: #5cdc8e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- 导航 ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 11, 14, .82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    height: 62px; display: flex; align-items: center; gap: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 2px; font-size: 17px; }
+  .brand svg { width: 26px; height: 26px; filter: drop-shadow(0 0 8px rgba(170, 90, 250, .5)); }
+  .nav-links { display: flex; gap: 26px; margin-left: 14px; font-size: 14px; color: var(--dim); }
+  .nav-links a { transition: color .18s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 11px 22px; border-radius: 9px; font-size: 14px; font-weight: 600;
+    background: linear-gradient(135deg, #b464ff, #7d3ad4);
+    color: #fff; border: 0; cursor: pointer;
+    transition: filter .18s, transform .12s, box-shadow .18s;
+  }
+  .btn:hover { filter: brightness(1.1); box-shadow: 0 8px 26px rgba(170, 90, 250, .28); }
+  .btn:active { transform: scale(.985); }
+  .btn.small { padding: 8px 16px; font-size: 13px; }
+  .btn.ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 500;
+  }
+  .btn.ghost:hover { border-color: var(--accent); box-shadow: none; filter: none; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 110px 24px 70px; text-align: center;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: -40% -10% auto;
+    height: 520px;
+    background: radial-gradient(closest-side, rgba(170, 90, 250, .16), transparent);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(170, 90, 250, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(170, 90, 250, .045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(closest-side, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 78%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .badge {
+    display: inline-block; padding: 5px 14px; border-radius: 999px;
+    border: 1px solid #33274d; background: rgba(170, 90, 250, .08);
+    color: var(--accent-light); font-size: 12px; letter-spacing: 1px; margin-bottom: 22px;
+  }
+  .hero h1 {
+    margin: 0; font-size: 76px; line-height: 1; letter-spacing: 8px; font-weight: 800;
+    background: linear-gradient(180deg, #ffffff 20%, #b98cff 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 34px rgba(170, 90, 250, .35));
+  }
+  .hero .tag { margin: 16px 0 0; color: var(--accent); font-size: 13px; letter-spacing: 5px; }
+  .hero .lead {
+    max-width: 560px; margin: 22px auto 0; color: var(--dim);
+    font-size: 15px; line-height: 1.9;
+  }
+  .hero .cta { margin-top: 34px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---------- 数据 ---------- */
+  .stats {
+    max-width: 880px; margin: 64px auto 0; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .stat { text-align: center; padding: 6px 0; }
+  .stat b { display: block; font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .stat span { display: block; margin-top: 6px; font-size: 12px; color: var(--faint); letter-spacing: 1px; }
+
+  /* ---------- 通用 section ---------- */
+  section.block { max-width: 1120px; margin: 0 auto; padding: 84px 24px 0; }
+  .sec-head { margin-bottom: 34px; }
+  .sec-head .kicker { font-size: 12px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; }
+  .sec-head h2 { margin: 10px 0 0; font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+  .sec-head p { margin: 10px 0 0; color: var(--dim); font-size: 14px; }
+
+  /* ---------- 产品卡片 ---------- */
+  .grid { display: grid; gap: 18px; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 22px; position: relative; overflow: hidden;
+    transition: border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: #4a3572; transform: translateY(-3px); box-shadow: 0 16px 44px rgba(0, 0, 0, .45); }
+  .card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .card p { margin: 0; color: var(--dim); font-size: 13.5px; line-height: 1.8; }
+  .chip {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+    border: 1px solid #2d5b41; color: var(--ok); background: rgba(92, 220, 142, .08);
+  }
+  .chip.soon { border-color: #3a3a44; color: var(--faint); background: transparent; }
+  .card .arrow { position: absolute; right: 20px; bottom: 18px; color: var(--faint); font-size: 18px; transition: color .2s, transform .2s; }
+  .card:hover .arrow { color: var(--accent); transform: translateX(3px); }
+  .card .icon {
+    width: 38px; height: 38px; border-radius: 10px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(170, 90, 250, .12); color: var(--accent-light); font-size: 18px;
+    border: 1px solid rgba(170, 90, 250, .22);
+  }
+
+  /* ---------- 步骤 ---------- */
+  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 22px;
+  }
+  .step .num {
+    counter-increment: step; font-size: 12px; letter-spacing: 2px; color: var(--accent);
+    border: 1px solid #33274d; border-radius: 999px; display: inline-block; padding: 3px 11px; margin-bottom: 14px;
+  }
+  .step h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  .step p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.8; }
+
+  /* ---------- 页脚 ---------- */
+  footer {
+    margin-top: 96px; border-top: 1px solid var(--border);
+    padding: 34px 24px 44px;
+  }
+  .foot-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    color: var(--faint); font-size: 12.5px;
+  }
+  .foot-links { display: flex; gap: 22px; }
+  .foot-links a:hover { color: var(--dim); }
+
+  @media (max-width: 820px) {
+    .grid.two, .grid.three, .steps { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); row-gap: 26px; }
+    .hero h1 { font-size: 54px; letter-spacing: 5px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c484ff"/><stop offset="1" stop-color="#6a35c0"/>
+            </linearGradient>
+          </defs>
+          <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#lg)" stroke-width="7" stroke-linejoin="round"/>
+          <polygon points="60,32 92,50 92,78 60,94 28,78 28,50" fill="#8042d0"/>
+          <polygon points="60,32 92,50 92,70 60,52" fill="#ba76ff"/>
+          <polygon points="60,52 28,70 28,78 60,94 92,78 92,70" fill="#4a1e80"/>
+          <line x1="34" y1="74" x2="86" y2="44" stroke="#0b0b0e" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        ONYX
+      </a>
+      <nav class="nav-links">
+        <a href="#products">产品</a>
+        <a href="/menu">菜单</a>
+        <a href="#features">特性</a>
+        <a href="/download">下载</a>
+        <a href="/panel">面板</a>
+      </nav>
+      <div class="nav-spacer"></div>
+      <a class="btn small" href="/panel">登录面板</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="badge">v1.0 · 全新发布</div>
+    <h1>ONYX</h1>
+    <div class="tag">单 机 脚 本 平 台</div>
+    <p class="lead">
+      为单机 GTA5 打造的脚本工具。干净的界面、可靠的执行、完全由你掌控。
+      没有花哨的承诺，只有能用的东西。
+    </p>
+    <div class="cta">
+      <a class="btn" href="/download">立即下载</a>
+      <a class="btn ghost" href="/panel">登录面板</a>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b>1</b><span>支持的游戏</span></div>
+    <div class="stat"><b>20+</b><span>菜单功能</span></div>
+    <div class="stat"><b>v1.0</b><span>当前版本</span></div>
+    <div class="stat"><b>100%</b><span>本地运行</span></div>
+  </div>
+
+  <section class="block" id="products">
+    <div class="sec-head">
+      <div class="kicker">Products</div>
+      <h2>我们的产品</h2>
+      <p>两个独立的部分，各自专注一件事。</p>
+    </div>
+    <div class="grid two">
+      <a class="card" href="/panel">
+        <div class="icon">◆</div>
+        <h3>ONYX 启动器 <span class="chip">可用</span></h3>
+        <p>账号登录、脚本安装与卸载、游戏环境检测、键位查看。一个窗口管完所有事。</p>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="/menu">
+        <div class="icon">◈</div>
+        <h3>ONYX 菜单 <span class="chip">v1.0</span></h3>
+        <p>横向导航、状态卡片、紫色强调色。20 多个单机功能，源码在你手里，想改就改。</p>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="sec-head">
+      <div class="kicker">Why ONYX</div>
+      <h2>为什么选 ONYX</h2>
+    </div>
+    <div class="grid three">
+      <div class="card">
+        <div class="icon">✦</div>
+        <h3>克制</h3>
+        <p>没有满屏的炫光和大字。界面干净，颜色只用一种，信息一眼看完。</p>
+      </div>
+      <div class="card">
+        <div class="icon">⌂</div>
+        <h3>本地优先</h3>
+        <p>账号、配置、脚本全部存在你自己的电脑上，不依赖任何远程服务。</p>
+      </div>
+      <div class="card">
+        <div class="icon">↻</div>
+        <h3>你自己维护</h3>
+        <p>源码完整开放，游戏更新后自己编译一下就能继续用，不用等别人发版。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="download">
+    <div class="sec-head">
+      <div class="kicker">Get Started</div>
+      <h2>三步开始</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>下载启动器</h3>
+        <p>获取 ONYX 启动器，解压到任意目录，双击即可运行。</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>注册并登录</h3>
+        <p>在面板里创建账号，登录后即可管理你的脚本。</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>安装脚本</h3>
+        <p>检测到游戏目录后一键安装，进单机模式按 F6 打开菜单。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-inner">
+      <div>© 2026 ONYX · 单机脚本平台</div>
+      <div class="foot-links">
+        <a href="/panel">面板</a>
+        <a href="#products">产品</a>
+        <a href="/menu">菜单</a>
+        <a href="/download">下载</a>
+      </div>
+    </div>
+  </footer>
+
+<script src="/bg.js" defer></script>
+<script src="/cursor.js" defer></script>
+</body>
+</html>
