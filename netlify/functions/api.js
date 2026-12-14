@@ -9,7 +9,7 @@ const path = require('path');
 
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000; // 7 天
 
-function createStore() {
+function createStore(event) {
   // 本地测试用：ONYX_DEV_BLOBS_DIR 指向一个目录，用文件模拟 Blobs
   if (process.env.ONYX_DEV_BLOBS_DIR) {
     const dir = process.env.ONYX_DEV_BLOBS_DIR;
@@ -25,7 +25,11 @@ function createStore() {
     };
   }
 
-  const { getStore } = require('@netlify/blobs');
+  const { getStore, connectLambda } = require('@netlify/blobs');
+  // Functions v1（exports.handler）没有自动注入 Blobs 环境，需要先 connectLambda
+  if (event && event.blobs) {
+    try { connectLambda(event); } catch { /* 失败会在 getStore 时给出明确错误 */ }
+  }
   return getStore('onyx');
 }
 
@@ -113,13 +117,14 @@ async function getSession(store, event) {
 
 exports.handler = async (event) => {
   try {
-    const store = createStore();
     const route = routeOf(event);
     const method = (event.httpMethod || 'GET').toUpperCase();
 
     if (method === 'GET' && route === '/health') {
       return json(200, { ok: true, service: 'onyx-auth', time: Date.now() });
     }
+
+    const store = createStore(event);
 
     if (method === 'POST' && route === '/register') {
       const body = parseBody(event);
