@@ -8,7 +8,7 @@
         '<div class="callout">ONYX 是面向单机模式的脚本平台，不涉及 GTA Online。</div>' +
         '<h2>快速开始</h2>' +
         '<div class="card-grid">' +
-        '<a class="doc-card" href="#install"><b>安装启动器</b><p>下载、解压、首次运行</p></a>' +
+        '<a class="doc-card" href="#install"><b>安装启动器</b><p>下载、运行、首次登录</p></a>' +
         '<a class="doc-card" href="#menu"><b>菜单使用</b><p>进故事模式按 F6</p></a>' +
         '<a class="doc-card" href="#account"><b>账号与卡密</b><p>注册、登录、激活</p></a>' +
         '<a class="doc-card" href="#faq"><b>常见问题</b><p>登录失败、F6 没反应</p></a>' +
@@ -19,10 +19,10 @@
       html:
         '<h1>安装启动器</h1>' +
         '<h2>下载</h2>' +
-        '<p>打开 <a href="/download">下载页</a>，下载 <code>OnyxLauncher-v1.0.zip</code>（约 62 MB）。</p>' +
-        '<h2>解压并运行</h2>' +
+        '<p>打开 <a href="/download">下载页</a>，下载 <code>OnyxLauncher.exe</code>（约 68 MB）。</p>' +
+        '<h2>运行</h2>' +
         '<ul>' +
-        '<li>把 zip 解压到任意目录，例如 <code>D:/ONYX</code>。</li>' +
+        '<li>把下载的 <code>OnyxLauncher.exe</code> 放到任意目录，例如 <code>D:/ONYX</code>。</li>' +
         '<li>双击 <code>OnyxLauncher.exe</code>，不需要额外安装运行时。</li>' +
         '</ul>' +
         '<h2>登录</h2>' +
