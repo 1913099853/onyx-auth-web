@@ -87,6 +87,21 @@ async function getSession(store, request) {
   return { token, username: s.username, sessions };
 }
 
+// 账号是否被封禁：账号本身的 banned 标记，或该账号用过的卡密被封禁
+async function isAccountBanned(store, username) {
+  const users = await loadJson(store, 'users');
+  const user = users[username];
+  if (!user) return false;
+  if (user.banned) return true;
+
+  const keys = await loadJson(store, 'keys');
+  for (const k of Object.keys(keys)) {
+    const info = keys[k];
+    if (info && info.usedBy === username && info.banned) return true;
+  }
+  return false;
+}
+
 async function readJson(request) {
   try {
     const raw = await request.text();
@@ -149,6 +164,10 @@ export default async function handler(request) {
         return json(401, { ok: false, message: '账号或密码不正确' });
       }
 
+      if (await isAccountBanned(store, name)) {
+        return json(403, { ok: false, message: '账号已被封禁，禁止登录' });
+      }
+
       const now = Date.now();
       const sessions = await loadJson(store, 'sessions');
       for (const tok of Object.keys(sessions)) {
@@ -164,6 +183,9 @@ export default async function handler(request) {
     if (method === 'POST' && route === '/change-password') {
       const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
+      if (await isAccountBanned(store, s.username)) {
+        return json(403, { ok: false, message: '账号已被封禁，禁止登录' });
+      }
 
       const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
@@ -194,6 +216,9 @@ export default async function handler(request) {
     if (method === 'POST' && route === '/redeem') {
       const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
+      if (await isAccountBanned(store, s.username)) {
+        return json(403, { ok: false, message: '账号已被封禁，禁止登录' });
+      }
 
       const body = await readJson(request);
       if (!body) return json(400, { ok: false, message: '请求格式错误' });
@@ -242,6 +267,12 @@ export default async function handler(request) {
     if (method === 'GET' && route === '/me') {
       const s = await getSession(store, request);
       if (!s) return json(401, { ok: false, message: '未登录' });
+      if (await isAccountBanned(store, s.username)) {
+        const sessions = await loadJson(store, 'sessions');
+        delete sessions[s.token];
+        await saveJson(store, 'sessions', sessions);
+        return json(403, { ok: false, message: '账号已被封禁，禁止登录' });
+      }
       const users = await loadJson(store, 'users');
       const u = users[s.username] || {};
       return json(200, {
